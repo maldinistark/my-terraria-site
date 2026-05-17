@@ -3,144 +3,134 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Terraria Ultra Wiki</title>
+    <title>Terraria Legendary Wiki</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <style>
-        body { background-color: #0b0b13; color: white; font-family: 'Inter', sans-serif; }
+        body { background-color: #0d0d1a; color: white; font-family: 'Inter', sans-serif; background-image: radial-gradient(circle at top, #1a1a3a 0%, #0d0d1a 100%); }
         .pixel-font { font-family: 'Press Start 2P', cursive; }
-        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid rgba(255,255,255,0.1); }
-        .card:hover { transform: translateY(-10px); border-color: #4ade80; box-shadow: 0 0 20px rgba(74, 222, 128, 0.2); }
-        .rarity-red { color: #ff4d4d; }
-        .rarity-purple { color: #a335ee; }
-        .search-inner { background: rgba(255,255,255,0.05); border: 2px solid #333; }
-        .search-inner:focus { border-color: #4ade80; outline: none; }
-        /* Анимация для картинок, если они не грузятся */
-        .img-placeholder { background: #1a1a2e; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+        .item-card { 
+            background: rgba(255, 255, 255, 0.03); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+        .item-card:hover { 
+            transform: translateY(-8px) scale(1.02); 
+            border-color: #4ade80; 
+            background: rgba(74, 222, 128, 0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .rarity-red { border-left: 4px solid #ff4d4d; color: #ff4d4d; }
+        .rarity-purple { border-left: 4px solid #a335ee; color: #a335ee; }
+        .rarity-green { border-left: 4px solid #2ecc71; color: #2ecc71; }
+        .rarity-yellow { border-left: 4px solid #f1c40f; color: #f1c40f; }
+        input { background: rgba(0,0,0,0.4) !important; border: 1px solid #333 !important; }
+        input:focus { border-color: #4ade80 !important; outline: none; }
+        .type-badge { font-size: 10px; padding: 2px 8px; border-radius: 4px; background: rgba(255,255,255,0.1); }
     </style>
 </head>
-<body>
+<body class="min-h-screen">
 
-    <!-- Шапка -->
-    <header class="py-10 text-center border-b border-white/5 bg-black/20">
-        <h1 class="pixel-font text-3xl text-green-400 mb-4 animate-pulse">TERRARIA DATABASE</h1>
-        <p class="text-gray-400">Все предметы, крафты и боссы в одном месте</p>
-        
-        <!-- Поиск -->
-        <div class="max-w-xl mx-auto mt-8 px-4">
-            <input type="text" id="searchInput" onkeyup="searchItems()" placeholder="Поиск оружия, брони или босса..." 
-            class="w-full p-4 rounded-xl search-inner text-white">
+    <!-- HEADER -->
+    <header class="py-12 px-6 text-center" data-aos="zoom-in">
+        <h1 class="pixel-font text-2xl md:text-4xl text-green-500 drop-shadow-lg mb-6">TERRARIA DATABASE</h1>
+        <div class="max-w-2xl mx-auto">
+            <input type="text" id="searchBox" onkeyup="filterItems()" placeholder="Поиск (например: Зенит, Мунлорд, Меч...)" 
+            class="w-full p-4 rounded-2xl text-lg text-white">
+        </div>
+        <div class="flex flex-wrap justify-center gap-3 mt-8">
+            <button onclick="setTab('all')" class="px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 transition">Все</button>
+            <button onclick="setTab('weapon')" class="px-5 py-2 rounded-full bg-red-500/20 hover:bg-red-500/40 text-red-400">Оружие</button>
+            <button onclick="setTab('boss')" class="px-5 py-2 rounded-full bg-purple-500/20 hover:bg-purple-500/40 text-purple-400">Боссы</button>
+            <button onclick="setTab('accessory')" class="px-5 py-2 rounded-full bg-blue-500/20 hover:bg-blue-500/40 text-blue-400">Аксессуары</button>
         </div>
     </header>
 
-    <!-- Фильтры -->
-    <div class="flex flex-wrap justify-center gap-4 py-6 px-4">
-        <button onclick="filterCategory('all')" class="px-6 py-2 bg-gray-800 rounded-full hover:bg-green-600 transition">Все</button>
-        <button onclick="filterCategory('weapon')" class="px-6 py-2 bg-gray-800 rounded-full hover:bg-red-600 transition">Оружие</button>
-        <button onclick="filterCategory('boss')" class="px-6 py-2 bg-gray-800 rounded-full hover:bg-purple-600 transition">Боссы</button>
-        <button onclick="filterCategory('accessory')" class="px-6 py-2 bg-gray-800 rounded-full hover:bg-blue-600 transition">Аксессуары</button>
-    </div>
-
-    <!-- Основная сетка -->
-    <main class="max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="itemsGrid">
-        <!-- Карточки генерируются скриптом -->
+    <!-- GRID -->
+    <main class="max-w-7xl mx-auto px-6 pb-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="mainGrid">
+        <!-- Сюда вставляются карточки -->
     </main>
 
     <script>
-        // БАЗА ДАННЫХ (Сюда можно добавлять сотни предметов)
-        const database = [
-            {
-                name: "Зенит (Zenith)",
-                category: "weapon",
-                rarity: "rarity-red",
-                img: "https://static.wikia.nocookie.net/terraria_gamepedia/images/4/4b/Zenith.png",
-                desc: "Сильнейшее оружие в игре.",
-                craft: "Крафт: 10 разных мечей (Терра-меч, Мяумур и др.) на Наковальне Мифрила.",
-                stats: "Урон: 190 | Крит: 14%"
-            },
-            {
-                name: "Лунный Лорд (Moon Lord)",
-                category: "boss",
-                rarity: "rarity-purple",
-                img: "https://static.wikia.nocookie.net/terraria_gamepedia/images/e/ed/Moon_Lord.png",
-                desc: "Финальный босс игры.",
-                craft: "Призывается: Небесная печать или после Лунных событий.",
-                stats: "HP: 145,000 (в сумме)"
-            },
-            {
-                name: "Сапоги Терраискры",
-                category: "accessory",
-                rarity: "rarity-purple",
-                img: "https://static.wikia.nocookie.net/terraria_gamepedia/images/0/01/Terraspark_Boots.png",
-                desc: "Позволяют летать, ходить по воде и лаве.",
-                craft: "Крафт: Сапоги морозной искры + Лавоходные сапоги.",
-                stats: "Топ аксессуар для передвижения"
-            },
-            {
-                name: "Мяумур (Meowmere)",
-                category: "weapon",
-                rarity: "rarity-red",
-                img: "https://static.wikia.nocookie.net/terraria_gamepedia/images/2/23/Meowmere.png",
-                desc: "Стреляет рикошетящими котами.",
-                craft: "Выпадает из Лунного Лорда (11%)",
-                stats: "Урон: 200"
-            },
-            {
-                name: "Щит Анх",
-                category: "accessory",
-                rarity: "rarity-purple",
-                img: "https://static.wikia.nocookie.net/terraria_gamepedia/images/e/e0/Ankh_Shield.png",
-                desc: "Дает иммунитет почти ко всем дебаффам.",
-                craft: "Крафт: Огромное дерево крафта (11 компонентов).",
-                stats: "Защита: +4"
-            }
+        // ОГРОМНАЯ БАЗА ДАННЫХ (JSON)
+        const terrariaData = [
+            // ОРУЖИЕ
+            { name: "Зенит", type: "weapon", rarity: "rarity-red", stats: "Урон: 190", craft: "10 мечей + Наковальня", desc: "Самый сильный меч в игре.", img: "https://wiki.terraria.wiki.gg/images/4/4b/Zenith.png" },
+            { name: "Терра-меч", type: "weapon", rarity: "rarity-yellow", stats: "Урон: 200", craft: "Истинный Экскалибур + Истинная Грань ночи", desc: "Легендарный зеленый меч.", img: "https://wiki.terraria.wiki.gg/images/6/62/Terra_Blade.png" },
+            { name: "Мяумур", type: "weapon", rarity: "rarity-red", stats: "Урон: 200", craft: "Дроп с Мунлорда (11%)", desc: "Стреляет радужными котами.", img: "https://wiki.terraria.wiki.gg/images/2/23/Meowmere.png" },
+            { name: "Звездный гнев", type: "weapon", rarity: "rarity-red", stats: "Урон: 170", craft: "Дроп с Мунлорда", desc: "Вызывает дождь из звезд.", img: "https://wiki.terraria.wiki.gg/images/1/1a/Star_Wrath.png" },
+            { name: "S.D.M.G.", type: "weapon", rarity: "rarity-red", stats: "Урон: 85", craft: "Дроп с Мунлорда", desc: "Лучший пулемет в игре.", img: "https://wiki.terraria.wiki.gg/images/e/e3/S.D.M.G..png" },
+            { name: "Посох дракона", type: "weapon", rarity: "rarity-red", stats: "Урон: 40", craft: "Дроп с Культиста", desc: "Призывает длинного дракона.", img: "https://wiki.terraria.wiki.gg/images/4/4c/Stardust_Dragon_Staff.png" },
+
+            // БОССЫ
+            { name: "Лунный Лорд", type: "boss", rarity: "rarity-purple", stats: "HP: 145,000", craft: "Призыв: Небесная печать", desc: "Финальный босс Terraria.", img: "https://wiki.terraria.wiki.gg/images/e/ed/Moon_Lord.png" },
+            { name: "Глаз Ктулху", type: "boss", rarity: "rarity-green", stats: "HP: 2800", craft: "Призыв: Подозрительный глаз", desc: "Один из первых боссов.", img: "https://wiki.terraria.wiki.gg/images/d/d5/Eye_of_Cthulhu.png" },
+            { name: "Плантера", type: "boss", rarity: "rarity-purple", stats: "HP: 30,000", craft: "Бутон Плантеры в джунглях", desc: "Хозяин джунглей.", img: "https://wiki.terraria.wiki.gg/images/c/c5/Plantera.png" },
+            { name: "Герцог Рыброн", type: "boss", rarity: "rarity-red", stats: "HP: 50,000", craft: "Трюфельный червь + рыбалка", desc: "Очень быстрый водный босс.", img: "https://wiki.terraria.wiki.gg/images/2/21/Duke_Fishron.png" },
+            { name: "Король Слизней", type: "boss", rarity: "rarity-green", stats: "HP: 2000", craft: "Корона слизня", desc: "Большой синий слизень.", img: "https://wiki.terraria.wiki.gg/images/a/a2/King_Slime.png" },
+            { name: "Стена Плоти", type: "boss", rarity: "rarity-purple", stats: "HP: 8000", craft: "Кукла Вуду Гида в лаву", desc: "Переводит мир в хардмод.", img: "https://wiki.terraria.wiki.gg/images/5/52/Wall_of_Flesh.png" },
+
+            // АКСЕССУАРЫ
+            { name: "Щит Анх", type: "accessory", rarity: "rarity-yellow", stats: "Защита +4", craft: "Огромный список компонентов", desc: "Иммунитет почти ко всему.", img: "https://wiki.terraria.wiki.gg/images/e/e0/Ankh_Shield.png" },
+            { name: "Сапоги Терраискры", type: "accessory", rarity: "rarity-purple", stats: "Топ скорость", craft: "Сапоги искры + Лавоходы", desc: "Лучшие сапоги в игре.", img: "https://wiki.terraria.wiki.gg/images/0/01/Terraspark_Boots.png" },
+            { name: "Небесная ракушка", type: "accessory", rarity: "rarity-red", stats: "Баффы статов", craft: "Ракушка + Камень", desc: "Усиливает всё ночью.", img: "https://wiki.terraria.wiki.gg/images/0/06/Celestial_Shell.png" },
+            { name: "Крылья Зенита", type: "accessory", rarity: "rarity-red", stats: "Полет", craft: "Дроп с Мунлорда", desc: "Позволяют летать очень долго.", img: "https://wiki.terraria.wiki.gg/images/b/bc/Star_Board.png" },
+            { name: "Перчатка берсерка", type: "accessory", rarity: "rarity-yellow", stats: "Скорость атаки", craft: "Перчатка + Книга", desc: "Топ для воина.", img: "https://wiki.terraria.wiki.gg/images/1/1a/Berserker%27s_Glove.png" }
         ];
 
-        function renderItems(data) {
-            const grid = document.getElementById('itemsGrid');
+        let currentTab = 'all';
+
+        function render(data) {
+            const grid = document.getElementById('mainGrid');
             grid.innerHTML = '';
             
-            data.forEach((item, index) => {
+            data.forEach(item => {
                 grid.innerHTML += `
-                    <div class="card bg-gray-900/50 p-6 rounded-2xl flex flex-col items-center text-center" data-aos="fade-up" data-aos-delay="${index * 50}">
-                        <div class="w-20 h-20 mb-4 flex items-center justify-center bg-black/30 rounded-lg">
-                            <img src="${item.img}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/64?text=Item'" class="max-w-full max-h-full object-contain">
+                    <div class="item-card p-6 rounded-3xl flex flex-col ${item.rarity}" data-aos="fade-up">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="type-badge">${item.type.toUpperCase()}</span>
+                            <span class="text-xs opacity-50 font-mono">ID: ${Math.floor(Math.random()*999)}</span>
                         </div>
-                        <h3 class="text-xl font-bold mb-2 ${item.rarity}">${item.name}</h3>
-                        <p class="text-sm text-gray-400 mb-4">${item.desc}</p>
-                        <div class="bg-black/40 p-3 rounded-lg w-full text-xs text-left mb-4">
-                            <p class="text-green-400 font-bold mb-1">Информация:</p>
-                            <p>${item.craft}</p>
+                        <div class="h-24 flex items-center justify-center mb-4">
+                            <img src="${item.img}" class="max-h-full transition-transform hover:scale-125" onerror="this.src='https://via.placeholder.com/100?text=Terraria'">
                         </div>
-                        <p class="mt-auto font-mono text-yellow-500 text-sm">${item.stats}</p>
+                        <h2 class="text-xl font-bold mb-2">${item.name}</h2>
+                        <p class="text-xs text-gray-400 mb-4 flex-grow">${item.desc}</p>
+                        <div class="space-y-2 mt-auto">
+                            <div class="text-[10px] bg-black/30 p-2 rounded-lg border border-white/5">
+                                <span class="text-green-500 font-bold uppercase">Крафт:</span> ${item.craft}
+                            </div>
+                            <div class="flex justify-between items-center text-sm font-bold text-yellow-500">
+                                <span>${item.stats}</span>
+                                <button class="text-white bg-green-600 px-3 py-1 rounded-md text-[10px] hover:bg-green-500">ИНФО</button>
+                            </div>
+                        </div>
                     </div>
                 `;
             });
         }
 
-        function searchItems() {
-            const query = document.getElementById('searchInput').value.toLowerCase();
-            const filtered = database.filter(item => 
-                item.name.toLowerCase().includes(query) || 
-                item.desc.toLowerCase().includes(query)
-            );
-            renderItems(filtered);
+        function filterItems() {
+            const search = document.getElementById('searchBox').value.toLowerCase();
+            const filtered = terrariaData.filter(item => {
+                const matchSearch = item.name.toLowerCase().includes(search);
+                const matchTab = currentTab === 'all' || item.type === currentTab;
+                return matchSearch && matchTab;
+            });
+            render(filtered);
         }
 
-        function filterCategory(cat) {
-            if(cat === 'all') {
-                renderItems(database);
-            } else {
-                const filtered = database.filter(item => item.category === cat);
-                renderItems(filtered);
-            }
+        function setTab(tab) {
+            currentTab = tab;
+            filterItems();
         }
 
-        // Инициализация
-        renderItems(database);
-        AOS.init({ duration: 800, once: true });
+        // Запуск
+        render(terrariaData);
+        AOS.init({ duration: 600, once: true });
     </script>
 </body>
 </html>
