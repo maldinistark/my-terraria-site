@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terraria Ultimate Wiki</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #050505;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .pixel-font { font-family: 'Press Start 2P', cursive; }
+        
+        /* Анимация плавающего острова */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        .floating { animation: float 4s ease-in-out infinite; }
+
+        .boss-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+            border-color: #8b5cf6;
+        }
+        
+        .parallax-bg {
+            background: linear-gradient(to bottom, #0c1445 0%, #19071a 100%);
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="parallax-bg"></div>
+
+    <!-- Навигация -->
+    <nav class="p-6 flex justify-between items-center bg-black/50 backdrop-blur-md sticky top-0 z-50 border-b border-white/10">
+        <h1 class="pixel-font text-green-400 text-sm md:text-xl">TERRARIA HUB</h1>
+        <div class="space-x-6 text-sm">
+            <a href="#" class="hover:text-green-400 transition">Предметы</a>
+            <a href="#" class="hover:text-purple-400 transition">Боссы</a>
+            <a href="#" class="hover:text-red-400 transition">НИПы</a>
+        </div>
+    </nav>
+
+    <!-- Главный экран -->
+    <header class="relative h-screen flex flex-col items-center justify-center text-center px-4">
+        <img src="https://wiki.terraria.wiki.gg/images/4/42/Logo_%28Desktop%29.png" class="floating w-full max-w-2xl mb-8" alt="Logo">
+        <p class="text-xl md:text-2xl max-w-2xl text-gray-300">
+            Полный путеводитель по миру, где правит магия и сталь. 
+            <span class="text-yellow-500 font-bold">5000+ предметов</span>, все биомы и тактики на боссов.
+        </p>
+        <button class="mt-10 px-8 py-4 bg-green-600 hover:bg-green-500 rounded-full font-bold transition-all transform hover:scale-110">
+            Начать приключение
+        </button>
+    </header>
+
+    <!-- Секция Боссов (Интерактивная) -->
+    <section class="py-20 px-10">
+        <h2 class="pixel-font text-2xl text-center mb-16">Легендарные Боссы</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            
+            <!-- Глаз Ктулху -->
+            <div class="boss-card bg-gray-900 border border-white/10 p-6 rounded-2xl transition-all duration-300 cursor-pointer">
+                <img src="https://wiki.terraria.wiki.gg/images/d/d5/Eye_of_Cthulhu.png" class="h-32 mx-auto mb-4" alt="Eye">
+                <h3 class="text-2xl font-bold text-center">Глаз Ктулху</h3>
+                <p class="text-gray-400 mt-2 text-sm">Первое серьезное испытание для любого террарийца.</p>
+                <div class="mt-4 flex justify-between text-xs font-mono text-red-400">
+                    <span>HP: 2800</span>
+                    <span>УРОН: 15</span>
+                </div>
+            </div>
+
+            <!-- Стена Плоти -->
+            <div class="boss-card bg-gray-900 border border-white/10 p-6 rounded-2xl transition-all duration-300 cursor-pointer">
+                <img src="https://wiki.terraria.wiki.gg/images/5/52/Wall_of_Flesh.png" class="h-32 mx-auto mb-4" alt="WoF">
+                <h3 class="text-2xl font-bold text-center">Стена Плоти</h3>
+                <p class="text-gray-400 mt-2 text-sm">Граница между обычным миром и Хардмодом.</p>
+                <div class="mt-4 flex justify-between text-xs font-mono text-red-400">
+                    <span>HP: 8000</span>
+                    <span>УРОН: 50</span>
+                </div>
+            </div>
+
+            <!-- Мунлорд -->
+            <div class="boss-card bg-gray-900 border border-white/10 p-6 rounded-2xl transition-all duration-300 cursor-pointer">
+                <img src="https://wiki.terraria.wiki.gg/images/e/ed/Moon_Lord.png" class="h-32 mx-auto mb-4" alt="Moonlord">
+                <h3 class="text-2xl font-bold text-center">Лунный Лорд</h3>
+                <p class="text-gray-400 mt-2 text-sm">Финальный босс. Повелитель небес и пустоты.</p>
+                <div class="mt-4 flex justify-between text-xs font-mono text-red-400">
+                    <span>HP: 145000</span>
+                    <span>УРОН: 100+</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Секция предметов (сетка) -->
+    <section class="py-20 bg-white/5 backdrop-blur-sm">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="pixel-font text-xl mb-10">Категории контента</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 px-4">
+                <div class="p-4 bg-black/40 rounded-lg hover:bg-green-500/20 border border-white/10 hover:border-green-500 transition cursor-pointer">Оружие</div>
+                <div class="p-4 bg-black/40 rounded-lg hover:bg-blue-500/20 border border-white/10 hover:border-blue-500 transition cursor-pointer">Броня</div>
+                <div class="p-4 bg-black/40 rounded-lg hover:bg-yellow-500/20 border border-white/10 hover:border-yellow-500 transition cursor-pointer">Аксессуары</div>
+                <div class="p-4 bg-black/40 rounded-lg hover:bg-red-500/20 border border-white/10 hover:border-red-500 transition cursor-pointer">Зелья</div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-10 text-center text-gray-500 text-sm border-t border-white/5">
+        <p>© 2023-2024 TERRARIA FAN WIKI. Создано фанатами для фанатов.</p>
+    </footer>
+
+</body>
+</html>
